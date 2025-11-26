@@ -14,6 +14,14 @@ This blueprint allows you to execute actions when an entity is in the **on**, **
 - Allows specifying actions to take when an entity is in **on**, **off**, or **unavailable** states.
 - Actions are optional
 
+#### 2. `thermo_on_off_door`
+
+This blueprint is designed to automate thermostat behavior based on a door sensor's state. When the door is activated, it turns off the thermostat; when the door is deactivated, it restores the thermostat to its previous state.
+
+##### Features:
+- Turns off the thermostat when the door sensor is triggered.
+- Restores the thermostat to its previous state when the door sensor is deactivated.
+
 ## Contributions
 
 If you have any suggestions or improvements for any of the blueprints, feel free to open a **pull request** or an **issue**. Contributions are welcome!
