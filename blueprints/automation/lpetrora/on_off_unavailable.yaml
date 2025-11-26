@@ -1,0 +1,67 @@
+blueprint:
+  name: Actions on On, Off or Unavailable
+  description: |
+    Run separate actions when an entity turns on, off, or becomes unavailable.
+    Actions are optional; leave one blank if you don't want to trigger on certain states.
+    Based on "Simple Boolean Actions" (https://community.home-assistant.io/t/simple-boolean-actions/908482)
+  domain: automation
+  input:
+    triggering_entity:
+      name: "Triggering Entity"
+      description: "The entity to watch (e.g., switch, binary sensor, input boolean)."
+      selector:
+        entity:
+          filter:
+            - domain: "binary_sensor"
+            - domain: "switch"
+            - domain: "light"
+            - domain: "input_boolean"
+    on_action:
+      name: "On Action"
+      description: "What to do when the entity turns ON. (Optional)"
+      selector:
+        action: {}
+      default: []
+    off_action:
+      name: "Off Action"
+      description: "What to do when the entity turns OFF. (Optional)"
+      selector:
+        action: {}
+      default: []
+    unavail_action:
+      name: "Unavailable Action"
+      description: "What to do when the entity is unavailable. (Optional)"
+      selector:
+        action: {}
+      default: []
+trigger:
+  - platform: "state"
+    entity_id: !input "triggering_entity"
+    to: "on"
+    id: "trigger_on"
+  - platform: "state"
+    entity_id: !input "triggering_entity"
+    to: "off"
+    id: "trigger_off"
+  - platform: "state"
+    entity_id: !input "triggering_entity"
+    to: "unavailable"
+    id: "trigger_unavail"
+
+condition: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: "trigger"
+            id: "trigger_on"
+        sequence: !input "on_action"
+      - conditions:
+          - condition: "trigger"
+            id: "trigger_off"
+        sequence: !input "off_action"
+      - conditions:
+          - condition: "trigger"
+            id: "trigger_unavail"
+        sequence: !input "unavail_action"
+mode: "single"
