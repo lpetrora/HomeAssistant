@@ -1,0 +1,89 @@
+blueprint:
+  name: Toggle thermostats on or off
+  description: Toggle thermostats off when the door is open and reset them to previous state when door is closed
+  domain: automation
+  author: Lenny
+  input:
+    door_target:
+      name: "Door sensor"
+      description: "The entity to watch (e.g., switch, binary sensor, input boolean)."
+      selector:
+        entity:
+          filter:
+            - domain: "binary_sensor"
+            - domain: "switch"
+            - domain: "light"
+            - domain: "input_boolean"
+    thermo_target:
+      name: Thermostat
+      default: []
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - climate
+    temp_target:
+      name: Target temperature
+      description: "The temperature to set the thermostats when door is open"
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: "°C"
+    scene_name_target:
+      name: Scene name
+      description: "Name of the temporary scene to be created"
+
+mode: single
+
+variables:
+  scene_name: !input scene_name_target
+
+trigger_variables:
+  target_temperature: !input temp_target
+
+triggers:
+  - trigger: state
+    entity_id:
+      - !input door_target
+    from:
+      - "off"
+    to:
+      - "on"
+    id: set_on
+
+  - trigger: state
+    entity_id:
+      - !input door_target
+    to:
+      - "off"
+    id: set_off
+    from:
+      - "on"
+conditions: []
+actions:
+  - if:
+      - condition: trigger
+        id:
+          - set_on
+    then:
+      - action: scene.create
+        data:
+          scene_id: "{{scene_name}}"
+          snapshot_entities: !input thermo_target
+
+      - action: climate.set_temperature
+        target:
+          entity_id: !input thermo_target
+        data:
+          temperature: "{{target_temperature | float}}"
+
+    else:
+      - action: scene.turn_on
+        target:
+          entity_id: "scene.{{scene_name}}"
+
+      - action: scene.delete
+        target:
+          entity_id: "scene.{{scene_name}}"
